@@ -1,65 +1,107 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+
+export default function TipCalculator() {
+  const [bill, setBill] = useState<number | ''>('');
+  const [isTipSelected, setIsTipSelected] = useState(false);
+  const [result, setResult] = useState({ tip: 0, total: 0 });
+
+  const handleCalculate = () => {
+    const billAmount = Number(bill);
+    if (!bill || billAmount < 0) {
+        setResult({ tip: 0, total: 0 });
+        return;
+    }
+
+    const tipRate = isTipSelected ? 0.05 : 0;
+    const tipAmount = billAmount * tipRate;
+    const totalAmount = billAmount + tipAmount;
+
+    setResult({ tip: tipAmount, total: totalAmount });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-sky-50 flex items-center justify-center p-6 font-sans">
+      
+      <div className="bg-white w-full max-w-[480px] rounded-[40px] p-8 md:p-10 shadow-[0_20px_60px_-15px_rgba(14,165,233,0.15)] border border-sky-100 relative overflow-hidden">
+        
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-60 pointer-events-none"></div>
+        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-cyan-100 rounded-full mix-blend-multiply filter blur-3xl opacity-60 pointer-events-none"></div>
+
+        <div className="relative z-10 flex flex-col space-y-8">
+          
+          <div className="text-center">
+            <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight">
+              Tip Calculator <span className="text-sky-500"></span>
+            </h1>
+          </div>
+
+          <div className="space-y-6">
+            
+            <div className="space-y-3">
+              <label className="block text-sm font-bold text-slate-600 pl-2">ยอดบิล</label>
+              <div className="relative group">
+                 <span className="absolute left-5 top-1/2 -translate-y-1/2 text-2xl text-slate-300 font-bold transition-colors group-focus-within:text-sky-500">฿</span>
+                <input
+                  type="number"
+                  value={bill}
+                  onChange={(e) => setBill(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                  placeholder="0"
+                  className="w-full bg-slate-50 shadow-inner rounded-[25px] py-5 pl-14 pr-6 text-3xl font-bold text-slate-700 placeholder-slate-300 focus:outline-none focus:bg-white focus:ring-4 focus:ring-sky-100 transition-all duration-300"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+               <label className="block text-sm font-bold text-slate-600 pl-2">เลือกทิป</label>
+              <button
+                onClick={() => setIsTipSelected(!isTipSelected)}
+                className={`w-full py-5 rounded-[25px] text-xl font-bold transition-all duration-300 flex items-center justify-center gap-3 border-2
+                  ${isTipSelected 
+                    ? 'bg-gradient-to-r from-sky-400 to-blue-500 text-white border-transparent shadow-[0_10px_20px_-5px_rgba(14,165,233,0.4)] transform -translate-y-1' 
+                    : 'bg-white text-slate-400 border-slate-100 hover:border-sky-200 hover:text-sky-500 hover:shadow-lg'
+                  }`}
+              >
+                 <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isTipSelected ? 'bg-white/20' : 'bg-slate-100'}`}>
+                    {isTipSelected 
+                        ? <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M5 13l4 4L19 7"></path></svg>
+                        : <span className="text-slate-400 text-xs">5%</span>
+                    }
+                 </div>
+                ทิป 5%
+              </button>
+            </div>
+
+            <button
+              onClick={handleCalculate}
+              className="w-full bg-slate-800 hover:bg-slate-900 text-white text-lg font-bold py-5 rounded-[25px] shadow-xl shadow-slate-200 transition-all duration-300 transform hover:-translate-y-1 active:scale-[0.98]"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              คำนวณ
+            </button>
+          </div>
+
+          <div className="bg-blue-50/80 backdrop-blur-sm rounded-[30px] p-6 space-y-5 border border-blue-100 mt-4">
+            
+            <div className="flex justify-between items-center">
+                <span className="text-blue-800 font-medium text-sm uppercase tracking-wider">ยอดทิป</span>
+                <span className="text-2xl font-bold text-sky-600">
+                 +{result.tip.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                </span>
+            </div>
+
+            <div className="h-px bg-blue-200 w-full"></div>
+
+            <div className="flex justify-between items-end">
+                <span className="text-slate-800 font-bold text-lg pb-1">รวมทั้งหมด</span>
+                <span className="text-4xl font-extrabold text-slate-900 leading-none">
+                  ฿{result.total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                </span>
+            </div>
+          </div>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
